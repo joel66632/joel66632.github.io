@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joel Vinod | Linux System Administrator</title>
+<meta name="description" content="Joel Vinod, Linux system administrator. Linux server labs covering boot repair, SSH hardening, LVM storage, SELinux, containers, and monitoring.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1114;
+    --surface: #161a1f;
+    --line: #2a3038;
+    --text: #e4e7eb;
+    --muted: #9aa3ad;
+    --accent: #e0a458;
+    --focus: #f5c97a;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.65;
+  }
+  a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+  a:hover { border-bottom-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+  header.site {
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--bg); z-index: 5;
+  }
+  header.site .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 60px; flex-wrap: wrap; gap: 8px 16px; }
+  .brand { font-family: var(--mono); font-size: 15px; color: var(--text); border: 0; }
+  nav a { color: var(--muted); margin-left: 18px; font-size: 15px; border: 0; }
+  nav a:hover { color: var(--text); }
+
+  .hero { padding: 96px 0 72px; }
+  .hero-top { display: flex; align-items: center; gap: 36px; flex-wrap: wrap; }
+  .hero-text { flex: 1 1 320px; }
+  .photo {
+    width: 168px; height: 168px; border-radius: 50%;
+    object-fit: cover; flex: 0 0 168px;
+    border: 1px solid var(--line); background: var(--surface);
+  }
+  .photo-fallback {
+    display: none; width: 168px; height: 168px; border-radius: 50%;
+    flex: 0 0 168px; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 44px; color: var(--accent);
+    border: 1px solid var(--line); background: var(--surface);
+  }
+  details.case { margin-top: 8px; }
+  details.case summary { cursor: pointer; color: var(--accent); font-size: 15px; padding: 6px 0; list-style: none; }
+  details.case summary::-webkit-details-marker { display: none; }
+  details.case summary:hover { text-decoration: underline; }
+  details.case .body { padding: 12px 0 4px 0; border-left: 2px solid var(--line); padding-left: 18px; }
+  details.case dt { color: var(--muted); font-size: 14px; margin-top: 12px; }
+  details.case dd { margin: 2px 0 0 0; }
+  .cta { margin-top: 18px; font-size: 18px; }
+  .open-to { color: var(--muted); font-size: 15px; margin: 0 0 28px; }
+  .hero h1 { font-size: clamp(40px, 7vw, 60px); line-height: 1.05; margin: 0 0 16px; font-weight: 600; letter-spacing: -0.02em; }
+  .hero p.lead { font-size: 20px; color: var(--muted); max-width: 36em; margin: 0 0 32px; }
+  .hero .actions a { margin-right: 22px; font-weight: 500; }
+
+  .term {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    margin-top: 48px;
+    font-family: var(--mono);
+    font-size: 14px;
+    overflow-x: auto;
+  }
+  .term .bar { padding: 10px 14px; border-bottom: 1px solid var(--line); color: var(--muted); }
+  .term pre { margin: 0; padding: 16px 18px; line-height: 1.8; }
+  .term .p { color: var(--accent); }
+  .term .c { color: var(--muted); }
+
+  section { padding: 64px 0; border-top: 1px solid var(--line); }
+  section h2 { font-size: 24px; font-weight: 600; margin: 0 0 24px; letter-spacing: -0.01em; }
+
+  .about p { margin: 0 0 16px; max-width: 42em; }
+
+  .project { padding: 28px 0; border-bottom: 1px solid var(--line); }
+  .project:last-child { border-bottom: 0; }
+  .project h3 { font-size: 19px; margin: 0 0 4px; font-weight: 600; }
+  .project .meta { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .project ul { margin: 0 0 14px; padding-left: 20px; }
+  .project li { margin-bottom: 6px; }
+  .project .links a { font-size: 15px; margin-right: 20px; }
+
+  .skills { display: grid; grid-template-columns: 180px 1fr; gap: 14px 24px; margin: 0; }
+  .skills dt { color: var(--muted); font-size: 15px; padding-top: 2px; }
+  .skills dd { margin: 0; }
+
+  .edu p { margin: 0 0 14px; }
+  .edu .meta { color: var(--muted); font-size: 15px; }
+
+  .cert-list { list-style: none; padding: 0; margin: 0; }
+  .cert-list li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .cert-list li:last-child { border-bottom: 0; }
+
+  footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--muted); font-size: 15px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 600px) {
+    .hero-top { justify-content: center; text-align: center; }
+    .hero-top .actions { text-align: center; }
+    .hero { padding: 64px 0 48px; }
+    .skills { grid-template-columns: 1fr; gap: 4px; }
+    .skills dt { padding-top: 14px; }
+    nav a { margin-left: 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="#top">joel@linux:~$</a>
+    <nav aria-label="Sections">
+      <a href="#projects">Projects</a>
+      <a href="#skills">Skills</a>
+      <a href="#training">Training</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="wrap hero">
+    <div class="hero-top">
+      <img class="photo" src="joel.jpg" alt="Photo of Joel Vinod"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+      <div class="photo-fallback" aria-hidden="true">JV</div>
+      <div class="hero-text">
+        <h1>Joel Vinod</h1>
+        <p class="lead">Linux system administrator in training. I build Linux servers in a lab, break them on purpose, and fix them while I document every step.</p>
+        <p class="open-to">Open to: Linux System Administrator, Systems Administrator, IT Administrator, DevOps Engineer</p>
+        <div class="actions">
+          <a href="#projects">View projects</a>
+          <a href="mailto:joelvinod34@gmail.com">Email me</a>
+          <a href="https://github.com/joel66632">GitHub</a>
+          <a href="Joel_Vinod_Resume.pdf">Resume (PDF)</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="term" role="img" aria-label="Example commands from the lab">
+      <div class="bar">Lab session, Rocky Linux 9</div>
+      <pre><span class="c"># lock down the shared folder: users can add files, not delete each other's</span>
+<span class="p">$</span> chmod 1777 /astra
+
+<span class="c"># move SSH to 2222 and make the firewall change permanent</span>
+<span class="p">$</span> firewall-cmd --permanent --add-port=2222/tcp
+<span class="p">$</span> firewall-cmd --reload
+
+<span class="c"># check a user's account expiry</span>
+<span class="p">$</span> chage -l joel
+
+<span class="c"># restore SELinux labels after moving web content</span>
+<span class="p">$</span> restorecon -Rv /companyweb</pre>
+    </div>
+  </div>
+
+  <section id="about">
+    <div class="wrap about">
+      <h2>About</h2>
+      <p>I completed my BCA in 2026 and I'm now in the Red Hat RHCSA training track at IPSR Solutions in Kochi. My work so far is practical: I've built labs on Rocky Linux 9 and Astra Linux in VMware, and I've documented each one as a report.</p>
+      <p>I'm looking for an entry-level Linux system administrator or IT support role where I can keep servers reliable, handle user and permission requests, and learn from experienced engineers.</p>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <h2>Lab projects</h2>
+
+      <article class="project">
+        <h3>Linux System Administration Lab</h3>
+        <div class="meta">Astra Linux 9.7 · VMware Workstation · Sep to Oct 2026</div>
+        <ul>
+          <li>Repaired a broken GRUB bootloader using a Rocky Linux rescue ISO, chrooted into the system, and reinstalled GRUB.</li>
+          <li>Moved SSH to port 2222, updated the SELinux port label, and opened the firewall permanently.</li>
+          <li>Extended an LVM volume from 1 GB to 1.5 GB without data loss, and added a 1 GB swap partition that persists across reboots.</li>
+          <li>Built a Podman container from an Astra Linux root filesystem, with SSH mapped to host port 4444.</li>
+          <li>Wrote a Bash script that logs CPU and memory use above a 50% threshold, scheduled with cron.</li>
+        </ul>
+        <div class="links"><a href="https://github.com/joel66632/linux-sysadmin-lab">Repository</a></div>
+        <details class="case">
+          <summary>Read the full case study</summary>
+          <dl class="body">
+            <dt>Problem</dt>
+            <dd>The server would not boot because GRUB was broken. After that, the company needed SSH moved to a secure port, web content served from a dedicated folder, a larger storage volume, swap space, and a monitoring script.</dd>
+            <dt>My role</dt>
+            <dd>I built and configured the lab myself, from recovery through to monitoring, and documented each step with screenshots.</dd>
+            <dt>Process</dt>
+            <dd>Booted a Rocky Linux 9 rescue ISO, chrooted into the installed system, and reinstalled GRUB. Changed the SSH port to 2222, updated the SELinux port label, and opened the firewall permanently. Relabeled the web folder for Apache. Extended the LVM volume with lvextend and resize2fs, then added swap. Wrote a Bash script with a cron schedule.</dd>
+            <dt>Tools</dt>
+            <dd>Rocky Linux 9, Astra Linux 9.7, VMware Workstation, SELinux, firewalld, LVM, Apache, Podman, cron, Bash</dd>
+            <dt>Results</dt>
+            <dd>The server boots normally. SSH login on port 2222 works after reboot. The LVM volume grew from 1 GB to 1.5 GB and the existing files were still there. The 1 GB swap stays active after reboot. The monitoring script logged a test entry when its threshold was lowered to 1%.</dd>
+          </dl>
+        </details>
+      </article>
+
+      <article class="project">
+        <h3>Linux User Management and Remote Access Lab</h3>
+        <div class="meta">Rocky Linux 9 · VMware Workstation · Aug to Sep 2026</div>
+        <ul>
+          <li>Configured static networking with nmcli and confirmed connectivity to the gateway and the internet.</li>
+          <li>Enabled OpenSSH and connected from Windows with PuTTY; created sudo users with account expiry dates.</li>
+          <li>Set the sticky bit on a shared directory and tested with two users; neither could delete the other's files.</li>
+          <li>Set up custom rsyslog logging and XRDP remote desktop, and documented an X server issue I didn't fully resolve.</li>
+        </ul>
+        <div class="links"><a href="https://github.com/joel66632/linux-user-management-lab">Repository</a></div>
+      </article>
+
+      <article class="project">
+        <h3>Therapy Platform</h3>
+        <div class="meta">Flask · PostgreSQL · 2025</div>
+        <ul>
+          <li>Built a scheduling and booking app with user login and a relational database for therapists, sessions, and bookings.</li>
+        </ul>
+        <div class="links"><a href="https://github.com/joel66632/therapy-platform">Repository</a></div>
+      </article>
+
+      <article class="project">
+        <h3>Customer Churn Prediction</h3>
+        <div class="meta">Python · Scikit-learn · PostgreSQL · 2025 to 2026</div>
+        <ul>
+          <li>Built a machine learning web app that covers data cleaning, feature encoding, and churn dashboards.</li>
+        </ul>
+        <div class="links"><a href="https://github.com/joel66632/customer-churn-prediction">Repository</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="wrap">
+      <h2>Skills</h2>
+      <dl class="skills">
+        <dt>Linux</dt>
+        <dd>Rocky Linux 9, RHEL 9, Astra Linux, user and sudo management, file permissions, systemd, cron, rsyslog, LVM, swap</dd>
+        <dt>Networking</dt>
+        <dd>TCP/IP, DNS, DHCP, LAN/WAN basics, nmcli, firewalld, OpenSSH, PuTTY, XRDP</dd>
+        <dt>Security</dt>
+        <dd>SELinux port labeling and file contexts, firewall rules, SSH hardening</dd>
+        <dt>Containers and web</dt>
+        <dd>Podman, Apache HTTP Server</dd>
+        <dt>Scripting and tools</dt>
+        <dd>Bash, Python, SQL, Git, GitHub, VMware Workstation</dd>
+        <dt>Support</dt>
+        <dd>Windows 10, troubleshooting, documentation</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section id="training">
+    <div class="wrap edu">
+      <h2>Training and education</h2>
+      <p><strong>Red Hat Certified System Administrator (RHCSA) track</strong><br><span class="meta">IPSR Solutions, Kochi · 2026 to present</span></p>
+      <p><strong>Bachelor of Computer Applications (BCA)</strong><br><span class="meta">Mar Thoma College of Science and Technology, University of Kerala · 2026</span></p>
+      <ul class="cert-list">
+        <li>Introduction to Computer Networking, Simplilearn SkillUp · November 2026</li>
+        <li>Diploma in Computer Hardware and Software, Authorized Institute</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <h2>Contact</h2>
+      <p>Open to entry-level Linux system administration and IT support roles in Kerala.</p>
+      <p>
+        <a href="mailto:joelvinod34@gmail.com">joelvinod34@gmail.com</a><br>
+        <a href="tel:+919207638582">+91 92076 38582</a><br>
+        <a href="https://www.linkedin.com/in/joel-vinod-b62829413">linkedin.com/in/joel-vinod-b62829413</a><br>
+        <a href="https://github.com/joel66632">github.com/joel66632</a><br>
+        <a href="Joel_Vinod_Resume.pdf">Download my resume (PDF)</a>
+      </p>
+      <p class="cta">Have a role that fits? <a href="mailto:joelvinod34@gmail.com">Send me an email</a> and I'll reply within a day.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Kottarakara, Kollam, Kerala</span>
+    <span>Built with plain HTML and CSS</span>
+  </div>
+</footer>
+
+</body>
+</html>
