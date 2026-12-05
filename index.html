@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joel Vinod | Linux System Administrator</title>
+<meta name="description" content="Joel Vinod, Linux system administrator. Hands-on lab work in boot recovery, SSH hardening, SELinux, LVM storage, containers, user management, and automated monitoring.">
+<meta property="og:title" content="Joel Vinod | Linux System Administrator">
+<meta property="og:description" content="Linux system administration lab work: boot recovery, secure remote access, storage, containers, and monitoring.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://joel66632.github.io/joel.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐧</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1114;
+    --surface: #161a1f;
+    --surface-2: #1c2128;
+    --line: #2a3038;
+    --text: #e4e7eb;
+    --muted: #a3acb6;
+    --accent: #e0a458;
+    --accent-soft: rgba(224, 164, 88, 0.12);
+    --focus: #f5c97a;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+  a:hover { border-bottom-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 16px; top: 16px; background: var(--accent); color: #111; padding: 8px 12px; z-index: 10; }
+
+  .wrap { max-width: 840px; margin: 0 auto; padding: 0 24px; }
+
+  header.site {
+    position: sticky; top: 0; z-index: 5;
+    background: rgba(15, 17, 20, 0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  header.site .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 60px; flex-wrap: wrap; gap: 8px 16px; }
+  .brand { font-family: var(--mono); font-size: 15px; color: var(--text); border: 0; }
+  nav a { color: var(--muted); margin-left: 20px; font-size: 15px; border: 0; }
+  nav a:hover { color: var(--text); }
+
+  .hero { padding: 84px 0 64px; }
+  .hero-top { display: flex; align-items: center; gap: 40px; flex-wrap: wrap; }
+  .hero-text { flex: 1 1 340px; }
+  .photo {
+    width: 168px; height: 168px; border-radius: 50%; object-fit: cover; flex: 0 0 168px;
+    border: 1px solid var(--line); background: var(--surface);
+  }
+  .photo-fallback {
+    display: none; width: 168px; height: 168px; border-radius: 50%; flex: 0 0 168px;
+    align-items: center; justify-content: center; font-family: var(--mono); font-size: 44px;
+    color: var(--accent); border: 1px solid var(--line); background: var(--surface);
+  }
+  .hero h1 { font-size: clamp(38px, 6.5vw, 56px); line-height: 1.08; margin: 0 0 18px; font-weight: 600; letter-spacing: -0.02em; }
+  .hero .value { font-size: 20px; color: var(--muted); max-width: 34em; margin: 0 0 24px; }
+  .status { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; color: var(--muted); margin: 0 0 28px; }
+  .status span.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 10px 18px; border-radius: 6px; font-weight: 500;
+    border: 1px solid var(--accent); color: var(--accent);
+  }
+  .btn:hover { background: var(--accent-soft); border-bottom-color: var(--accent); }
+  .btn.solid { background: var(--accent); color: #111; }
+  .btn.solid:hover { background: #ecb672; }
+
+  section { padding: 64px 0; border-top: 1px solid var(--line); }
+  section h2 { font-size: 24px; font-weight: 600; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .section-intro { color: var(--muted); margin: 0 0 32px; max-width: 40em; }
+
+  .capabilities { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .cap { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; }
+  .cap h3 { font-size: 17px; margin: 0 0 8px; font-weight: 600; }
+  .cap p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .project { padding: 32px 0; border-bottom: 1px solid var(--line); }
+  .project:last-of-type { border-bottom: 0; }
+  .project h3 { font-size: 20px; margin: 0 0 6px; font-weight: 600; }
+  .project .meta { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .project .problem { color: var(--muted); margin: 0 0 14px; max-width: 42em; }
+  .project ul { margin: 0 0 16px; padding-left: 20px; }
+  .project li { margin-bottom: 6px; }
+  .project .links { display: flex; gap: 22px; flex-wrap: wrap; font-size: 15px; }
+  details.case { margin-top: 12px; }
+  details.case summary { cursor: pointer; color: var(--accent); font-size: 15px; list-style: none; padding: 4px 0; }
+  details.case summary::-webkit-details-marker { display: none; }
+  details.case summary:hover { text-decoration: underline; }
+  details.case dl { margin: 12px 0 0; padding-left: 18px; border-left: 2px solid var(--line); }
+  details.case dt { color: var(--muted); font-size: 14px; margin-top: 14px; }
+  details.case dd { margin: 2px 0 0; }
+
+  .other-heading { font-size: 18px; margin: 48px 0 16px; font-weight: 600; }
+  .other { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .other .cap h3 a { border: 0; }
+
+  .skill-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .skill-group { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px 22px; }
+  .skill-group h3 { font-size: 16px; margin: 0 0 10px; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+  .chips li { font-family: var(--mono); font-size: 13px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; color: var(--text); background: var(--surface-2); }
+
+  .timeline { list-style: none; padding: 0 0 0 4px; margin: 0; border-left: 2px solid var(--line); }
+  .timeline li { padding: 0 0 26px 24px; position: relative; }
+  .timeline li::before { content: ""; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); }
+  .timeline li:last-child { padding-bottom: 0; }
+  .timeline .when { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .timeline h3 { font-size: 17px; margin: 2px 0 2px; font-weight: 600; }
+  .timeline p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .contact-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 32px; display: grid; gap: 18px;
+  }
+  .contact-card p { margin: 0; color: var(--muted); }
+  .contact-card .details { display: grid; gap: 10px; font-size: 16px; }
+  .contact-card .details a { border: 0; }
+  .contact-card .details a:hover { text-decoration: underline; }
+
+  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 700px) {
+    .hero { padding: 56px 0 44px; }
+    .hero-top { justify-content: center; text-align: center; }
+    .actions { justify-content: center; }
+    .status { justify-content: center; }
+    .capabilities, .other, .skill-groups { grid-template-columns: 1fr; }
+    nav a { margin-left: 12px; }
+    .contact-card { padding: 24px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+
+  /* ---- Visual upgrade: midnight navy background, glow accents, refined cards ---- */
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111828;
+    --surface-2: #161f33;
+    --line: #26304a;
+    --text: #e9edf6;
+    --muted: #9ba7c0;
+    --accent: #f2b867;
+    --accent-2: #7aa7ff;
+    --accent-soft: rgba(242, 184, 103, 0.14);
+  }
+
+  body {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(900px 520px at 85% -10%, rgba(122, 167, 255, 0.16), transparent 60%),
+      radial-gradient(760px 480px at -10% 30%, rgba(242, 184, 103, 0.09), transparent 60%),
+      linear-gradient(rgba(122, 167, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(122, 167, 255, 0.04) 1px, transparent 1px);
+    background-size: auto, auto, 56px 56px, 56px 56px;
+    background-attachment: fixed;
+  }
+
+  header.site { background: rgba(10, 14, 26, 0.85); }
+
+  .hero { position: relative; }
+  .hero::before {
+    content: ""; position: absolute; inset: 0 -40px auto; height: 100%;
+    background: radial-gradient(420px 260px at 25% 40%, rgba(242, 184, 103, 0.12), transparent 70%);
+    pointer-events: none; z-index: -1;
+  }
+  .hero h1 {
+    background: linear-gradient(180deg, #ffffff 0%, #c9d4ea 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
+  .photo, .photo-fallback {
+    box-shadow: 0 0 0 6px rgba(122, 167, 255, 0.08), 0 18px 50px rgba(0, 0, 0, 0.45);
+  }
+
+  .status span.dot { box-shadow: 0 0 0 4px rgba(242, 184, 103, 0.18); }
+
+  .btn.solid {
+    background: linear-gradient(135deg, #f7c77f, #e89a45);
+    border-color: transparent; color: #111;
+    box-shadow: 0 8px 24px rgba(242, 184, 103, 0.22);
+  }
+  .btn.solid:hover { background: linear-gradient(135deg, #fbd393, #f0a95a); }
+
+  section h2 {
+    display: inline-flex; align-items: center; gap: 12px;
+  }
+  section h2::before {
+    content: ""; width: 26px; height: 3px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+
+  .cap, .skill-group, .contact-card {
+    background: linear-gradient(180deg, var(--surface-2), var(--surface));
+    border-color: var(--line);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .cap:hover, .skill-group:hover {
+    transform: translateY(-3px);
+    border-color: rgba(122, 167, 255, 0.45);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  }
+
+  .chips li {
+    background: rgba(122, 167, 255, 0.08);
+    border-color: rgba(122, 167, 255, 0.22);
+    color: #dbe5ff;
+  }
+
+  .project h3 a, .other .cap h3 a { color: var(--text); }
+  .project h3 a:hover, .other .cap h3 a:hover { color: var(--accent); }
+  .project .links a { color: var(--accent-2); }
+
+  .timeline li::before { background: var(--bg); border-color: var(--accent); box-shadow: 0 0 0 4px rgba(242, 184, 103, 0.14); }
+  .timeline { border-left-color: rgba(122, 167, 255, 0.25); }
+
+  .contact-card {
+    background:
+      radial-gradient(500px 240px at 100% 0%, rgba(122, 167, 255, 0.14), transparent 70%),
+      linear-gradient(180deg, var(--surface-2), var(--surface));
+  }
+
+  footer { background: rgba(10, 14, 26, 0.6); }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-top, section .wrap > * { animation: rise 0.6s ease both; }
+    section .wrap > :nth-child(2) { animation-delay: 0.08s; }
+    section .wrap > :nth-child(3) { animation-delay: 0.16s; }
+  }
+
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="#top">joel@linux:~$</a>
+    <nav aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#skills">Skills</a>
+      <a href="#training">Training</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <div class="wrap hero" id="top">
+    <div class="hero-top">
+      <img class="photo" src="joel.jpg" alt="Portrait of Joel Vinod"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+      <div class="photo-fallback" aria-hidden="true">JV</div>
+      <div class="hero-text">
+        <h1>Joel Vinod</h1>
+        <p class="value">Linux system administrator. I keep servers running securely, and I document every change so the next person can follow it.</p>
+        <p class="status"><span class="dot" aria-hidden="true"></span>Open to Linux System Administrator, Systems Administrator, IT Administrator, and DevOps Engineer roles in Kerala</p>
+        <div class="actions">
+          <a class="btn solid" href="Joel_Vinod_Resume.pdf">Download resume</a>
+          <a class="btn" href="#contact">Contact me</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="focus">
+    <div class="wrap">
+      <h2>What I work on</h2>
+      <p class="section-intro">Four areas I've practiced end to end in lab environments on Rocky Linux 9 and Astra Linux, each with steps I can explain.</p>
+      <div class="capabilities">
+        <div class="cap">
+          <h3>Boot and recovery</h3>
+          <p>Repairing GRUB from a rescue ISO, chrooting into an installed system, and confirming it boots cleanly.</p>
+        </div>
+        <div class="cap">
+          <h3>Secure remote access</h3>
+          <p>Moving SSH to a custom port, updating SELinux port labels, and making firewall rules persist after reboot.</p>
+        </div>
+        <div class="cap">
+          <h3>Users and permissions</h3>
+          <p>Sudo access, account expiry, and shared directories with the sticky bit, tested with two separate users.</p>
+        </div>
+        <div class="cap">
+          <h3>Storage and automation</h3>
+          <p>Growing LVM volumes without data loss, adding persistent swap, and scheduling Bash monitoring with cron.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="wrap">
+      <h2>Lab work</h2>
+      <p class="section-intro">Each project is written up as a case study. Open one to see the problem, the steps, and the results I checked.</p>
+
+      <article class="project">
+        <h3>Linux System Administration Lab</h3>
+        <div class="meta">Astra Linux 9.7 and Rocky Linux 9 · VMware Workstation · Sep to Oct 2026</div>
+        <p class="problem">A server that wouldn't boot, then a set of security, storage, and monitoring changes that needed to be made and verified.</p>
+        <ul>
+          <li>Recovered a broken GRUB bootloader using a rescue ISO, chroot, and a GRUB reinstall.</li>
+          <li>Moved SSH to port 2222 with an updated SELinux port label and a permanent firewall rule.</li>
+          <li>Served Apache from a dedicated folder with the correct SELinux context.</li>
+          <li>Extended an LVM volume from 1 GB to 1.5 GB without data loss, and added persistent swap.</li>
+          <li>Built a Podman container with SSH access and wrote a cron-scheduled CPU and memory monitor.</li>
+        </ul>
+        <div class="links">
+          <a href="https://github.com/joel66632/linux-sysadmin-lab">Repository</a>
+        </div>
+        <details class="case">
+          <summary>Read the full case study</summary>
+          <dl>
+            <dt>Problem</dt>
+            <dd>The server would not boot because GRUB was broken. The changes that followed needed to keep SSH secure, serve web content from a dedicated folder, grow storage, add swap, and monitor resource use.</dd>
+            <dt>My role</dt>
+            <dd>I built and configured the lab from recovery through to monitoring, and documented each step with screenshots.</dd>
+            <dt>Process</dt>
+            <dd>Booted a Rocky Linux 9 rescue ISO, chrooted into the installed system, and reinstalled GRUB. Changed the SSH port to 2222, updated the SELinux port label, and opened the firewall permanently. Relabeled the web folder for Apache. Extended the LVM volume with lvextend and resize2fs, then added swap. Wrote a Bash script and scheduled it with cron.</dd>
+            <dt>Tools</dt>
+            <dd>Rocky Linux 9, Astra Linux 9.7, VMware Workstation, SELinux, firewalld, LVM, Apache, Podman, cron, Bash</dd>
+            <dt>Results</dt>
+            <dd>The server boots normally. SSH login on port 2222 works after reboot. The LVM volume grew from 1 GB to 1.5 GB, and the existing files were still there. The 1 GB swap stays active after reboot. The monitoring script logged a test entry when its threshold was lowered to 1%.</dd>
+          </dl>
+        </details>
+      </article>
+
+      <article class="project">
+        <h3>Linux User Management and Remote Access Lab</h3>
+        <div class="meta">Rocky Linux 9 · VMware Workstation · Aug to Sep 2026</div>
+        <p class="problem">Setting up a Linux machine for multiple users and remote access, and checking that permissions held up.</p>
+        <ul>
+          <li>Configured static networking with nmcli and confirmed connectivity to the gateway and internet.</li>
+          <li>Enabled SSH and connected from Windows with PuTTY; created sudo users with account expiry.</li>
+          <li>Set the sticky bit on a shared directory and tested with two users; neither could delete the other's files.</li>
+          <li>Configured rsyslog logging and XRDP remote desktop, and documented an X server session issue I didn't fully resolve.</li>
+        </ul>
+        <div class="links">
+          <a href="https://github.com/joel66632/linux-user-management-lab">Repository</a>
+        </div>
+      </article>
+
+      <h3 class="other-heading">Other projects</h3>
+      <div class="other">
+        <div class="cap">
+          <h3><a href="https://github.com/joel66632/therapy-platform">Therapy Platform</a></h3>
+          <p>Flask and PostgreSQL scheduling app with user login and a relational schema for therapists, sessions, and bookings. 2025.</p>
+        </div>
+        <div class="cap">
+          <h3><a href="https://github.com/joel66632/customer-churn-prediction">Customer Churn Prediction</a></h3>
+          <p>Machine learning web app built with Scikit-learn and PostgreSQL, covering data cleaning, encoding, and churn dashboards. 2025 to 2026.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="wrap">
+      <h2>Skills</h2>
+      <p class="section-intro">Grouped by area. Each one appears in a lab or project above.</p>
+      <div class="skill-groups">
+        <div class="skill-group">
+          <h3>Linux</h3>
+          <ul class="chips">
+            <li>Rocky Linux 9</li><li>RHEL 9</li><li>Astra Linux</li><li>systemd</li><li>cron</li><li>rsyslog</li><li>sudo</li><li>file permissions</li><li>LVM</li><li>swap</li>
+          </ul>
+        </div>
+        <div class="skill-group">
+          <h3>Networking and security</h3>
+          <ul class="chips">
+            <li>TCP/IP</li><li>DNS</li><li>DHCP</li><li>nmcli</li><li>firewalld</li><li>SELinux</li><li>OpenSSH</li><li>PuTTY</li><li>XRDP</li>
+          </ul>
+        </div>
+        <div class="skill-group">
+          <h3>Containers and web</h3>
+          <ul class="chips">
+            <li>Podman</li><li>Apache HTTP Server</li>
+          </ul>
+        </div>
+        <div class="skill-group">
+          <h3>Scripting and tools</h3>
+          <ul class="chips">
+            <li>Bash</li><li>Python</li><li>SQL</li><li>Git</li><li>GitHub</li><li>VMware Workstation</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="training">
+    <div class="wrap">
+      <h2>Training and education</h2>
+      <ol class="timeline">
+        <li>
+          <div class="when">2026 to present</div>
+          <h3>Red Hat Certified System Administrator (RHCSA) track</h3>
+          <p>IPSR Solutions, Kochi</p>
+        </li>
+        <li>
+          <div class="when">2026</div>
+          <h3>Bachelor of Computer Applications (BCA)</h3>
+          <p>Mar Thoma College of Science and Technology, University of Kerala</p>
+        </li>
+        <li>
+          <div class="when">November 2026</div>
+          <h3>Introduction to Computer Networking</h3>
+          <p>Simplilearn SkillUp, certificate code 11092773</p>
+        </li>
+        <li>
+          <div class="when">Earlier</div>
+          <h3>Diploma in Computer Hardware and Software</h3>
+          <p>Authorized Institute</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <h2>Contact</h2>
+      <div class="contact-card">
+        <p>I'm looking for an entry-level Linux or systems administration role. If you're hiring, or you'd like to talk about a lab, send me a message and I'll reply within a day.</p>
+        <div class="details">
+          <a href="mailto:joelvinod34@gmail.com">joelvinod34@gmail.com</a>
+          <a href="tel:+919207638582">+91 92076 38582</a>
+          <a href="https://www.linkedin.com/in/joel-vinod-b62829413">linkedin.com/in/joel-vinod-b62829413</a>
+          <a href="https://github.com/joel66632">github.com/joel66632</a>
+        </div>
+        <div class="actions">
+          <a class="btn solid" href="mailto:joelvinod34@gmail.com">Send an email</a>
+          <a class="btn" href="Joel_Vinod_Resume.pdf">Download resume</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Kottarakara, Kollam, Kerala</span>
+    <span>Last updated December 2026</span>
+  </div>
+</footer>
+
+</body>
+</html>
